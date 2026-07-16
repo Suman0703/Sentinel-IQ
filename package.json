@@ -1,0 +1,15 @@
+{
+  "name": "sentineliq-enterprise",
+  "version": "2.0.0",
+  "description": "Agentic Insider Threat Detection Platform",
+  "private": true,
+  "scripts": {
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:ai": "cd ai && venv\\Scripts\\python app.py",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
