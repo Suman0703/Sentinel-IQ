@@ -13,9 +13,10 @@ router.post('/login', async (req, res) => {
         const user = await User.findOne({ email });
 
         if (user && (await user.matchPassword(password))) {
+            // FEATURE 3 REQUIREMENT: EXACT SUSPENSION MESSAGE
             if (user.accountStatus === 'SUSPENDED') {
                 return res.status(403).json({ 
-                    message: 'Your account has been suspended. Please wait until an Administrator reactivates your account.' 
+                    message: 'Your account has been temporarily suspended due to unusual security activity. Please contact your administrator for further assistance.' 
                 });
             }
 

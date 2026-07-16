@@ -8,12 +8,21 @@ const logSchema = new mongoose.Schema({
     device: { type: String, default: 'Vercel Web Gateway' },
     reason: { type: String, default: 'Standard operational workflow' },
     
-    acknowledgedTerms: { type: Boolean, default: false }, // Feature 5
-    
-    // FEATURE 7: TIME-BASED ACCESS TRACKING
+    acknowledgedTerms: { type: Boolean, default: false },
     isOutOfHours: { type: Boolean, default: false },
     outOfHoursAcknowledged: { type: Boolean, default: false },
     
+    // ==========================================
+    // SECURE FILE TRACKING & WATERMARKING
+    // ==========================================
+    fileTrackingId: { type: String, default: null },
+    fileMetadata: {
+        fileName: { type: String },
+        fileType: { type: String },
+        os: { type: String },
+        browser: { type: String }
+    },
+
     riskScore: { type: Number, default: 0 },
     isAnomaly: { type: Boolean, default: false },
     aiExplanation: { type: String, default: 'Standard operation verified.' },

@@ -10,36 +10,50 @@ connectDB();
 
 const seedDatabase = async () => {
     try {
-        await User.deleteMany(); 
-        await Customer.deleteMany(); 
-        await Log.deleteMany();
+        await User.deleteMany({});
+        await Customer.deleteMany({});
+        await Log.deleteMany({});
 
-        await User.create({ name: 'System Admin (SOC)', email: 'admin@bank.com', password: 'password123', role: 'SOC_ADMIN', branchCode: 'HQ-001' });
-        await User.create({ name: 'Arjun Verma', email: 'employee@bank.com', password: 'password123', role: 'EMPLOYEE', branchCode: 'MUM-04' });
-
-        const customers = [
-            {
-                customerId: 'CUST-8821', name: 'Rohan Sharma', branchCode: 'MUM-04', accountNumber: '9988776655', pin: '1234', currentBalance: 450000,
-                sensitiveData: { dob: '1988-11-04', residentialAddress: 'Bandrakurla Complex, Mumbai', governmentId: '[Aadhaar Redacted]', taxId: 'PAN_ENCRYPTED_8821', kycStatus: 'Verified' }
-            },
-            {
-                customerId: 'CUST-0001-VIP', name: 'Mukesh Ambani (VIP Vault)', branchCode: 'HQ-001', accountNumber: '0000000001', pin: '1234', currentBalance: 950000000,
-                isHoneytoken: true, honeytokenLabel: 'VIP Reserve Vault Trap',
-                sensitiveData: { dob: '1957-04-19', residentialAddress: 'Antilia, Altamount Road, Mumbai', governmentId: '[Aadhaar Redacted]', taxId: 'PAN_ENCRYPTED_VIP', kycStatus: 'Verified' }
-            }
+        // 1. Create 2 Admins
+        const admins = [
+            { name: 'Alice (Super Admin)', email: 'admin@bank.com', password: 'password123', role: 'SUPER_ADMIN', branchCode: 'HQ-001' },
+            { name: 'Bob (SOC Admin)', email: 'soc@bank.com', password: 'password123', role: 'SOC_ADMIN', branchCode: 'HQ-001' }
         ];
+        await User.create(admins);
 
-        // FIX: Using .create() in a loop ensures the bcrypt pre('save') hashing middleware runs!
-        for (const cust of customers) {
-            await Customer.create(cust);
-        }
+        // 2. Create 5 Employees
+        const employees = Array.from({ length: 5 }).map((_, i) => ({
+            name: `Employee ${i + 1}`,
+            email: `emp${i + 1}@bank.com`,
+            password: 'password123',
+            role: 'EMPLOYEE',
+            branchCode: `MUM-0${(i % 3) + 1}`
+        }));
+        await User.create(employees);
 
-        console.log('✅ Database Seeded! Admin: admin@bank.com | Employee: employee@bank.com | Customer PIN: 1234');
+        // 3. Create 10 Customers
+        const customers = Array.from({ length: 10 }).map((_, i) => ({
+            customerId: `CUST-${1000 + i}`,
+            name: `Customer ${i + 1}`,
+            branchCode: `MUM-0${(i % 3) + 1}`,
+            accountNumber: `998877660${i}`,
+            pin: '1234',
+            currentBalance: 50000 + (i * 10000),
+            isHoneytoken: i === 9, // Make last customer a Honeytoken
+            honeytokenLabel: i === 9 ? 'VIP Reserve Vault' : null,
+            sensitiveData: {
+                dob: '1990-01-01',
+                governmentId: '[Aadhaar Redacted]',
+                taxId: 'PAN_ENCRYPTED_HASH'
+            }
+        }));
+        for (const cust of customers) { await Customer.create(cust); }
+
+        console.log('✅ Seed Successful: 2 Admins, 5 Employees, 10 Customers created.');
         process.exit();
     } catch (error) { 
         console.error(error); 
         process.exit(1); 
     }
 };
-
 seedDatabase();

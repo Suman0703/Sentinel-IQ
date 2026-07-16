@@ -100,10 +100,44 @@ export default function EmployeePortal() {
 
     const executeDataDownload = async () => {
         if (!accountNum || !downloadReason || !termsAccepted) return;
-        const res = await dispatchAction({ 
-            action: 'EXPORT_KYC_DOCS', targetAccountId: accountNum, reason: downloadReason, acknowledgedTerms: termsAccepted 
-        });
-        if (res) { setShowDownloadModal(false); setDownloadReason(''); setTermsAccepted(false); }
+        
+        try {
+            const res = await axios.get(`http://localhost:5000/api/customers`);
+            const target = res.data.find(c => c.accountNumber === accountNum);
+            if (!target) {
+                setStatus({ type: 'error', msg: 'Invalid Account Number.' });
+                setShowDownloadModal(false);
+                return;
+            }
+
+            const logRes = await axios.post('http://localhost:5000/api/logs/track', { 
+                action: 'EXPORT_KYC_DOCS', targetAccountId: target.customerId, 
+                reason: downloadReason, acknowledgedTerms: termsAccepted, simulatedHour 
+            });
+            
+            fetchMyLogs();
+            
+            if (logRes.data.status === 'BLOCKED') {
+                setStatus({ type: 'error', msg: `🚨 BLOCKED: ${logRes.data.aiExplanation}` });
+            } else {
+                // Feature 13: Reveal the watermark in the success message!
+                const fileId = logRes.data.fileTrackingId ? ` Watermarked with Tracking UUID: ${logRes.data.fileTrackingId.split('-')[0]}...` : '';
+                setStatus({ type: 'success', msg: `Data export authorized.${fileId}` });
+            }
+
+            setShowDownloadModal(false);
+            setDownloadReason('');
+            setTermsAccepted(false);
+        } catch (err) {
+            if (err.response?.data?.code === 'OUT_OF_HOURS_PROMPT_REQUIRED') {
+                setPendingActionData({ action: 'EXPORT_KYC_DOCS', targetAccountId: accountNum, reason: downloadReason, acknowledgedTerms: termsAccepted }); 
+                setShowDownloadModal(false);
+                setShowTimeModal(true);
+            } else {
+                setStatus({ type: 'error', msg: 'Execution failed or connection error.' });
+                setShowDownloadModal(false);
+            }
+        }
     };
 
     const handleHoneytokenTrap = async () => {

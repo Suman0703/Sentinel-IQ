@@ -22,3 +22,25 @@ Thumbs.db
 ai/venv/
 __pycache__/
 *.pyc
+
+# Python Virtual Environment (The folder you see in your image)
+venv/
+env/
+ENV/
+
+# Python compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Python environment configuration
+pyvenv.cfg
+
+# Local environment variables (if you ever add a .env here)
+.env
+.env.*
+!.env.example
+
+# IDE specific files
+.vscode/
+.idea/
